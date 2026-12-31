@@ -1,0 +1,72 @@
+/* Old School: classic 1px bevels and flat, square desktop surfaces.
+   Light and dark palettes share the same highlight and shade overlays,
+   so both modes keep the raised-button / sunken-field hierarchy. */
+
+/* Tron controls */
+[data-slot="button"]:not([data-variant="ghost"]):not([data-variant="link"]) {
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), inset -1px -1px 0 rgba(0, 0, 0, 0.34);
+}
+[data-slot="button"]:not([data-variant="ghost"]):not([data-variant="link"]):active {
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.34), inset -1px -1px 0 rgba(255, 255, 255, 0.32);
+}
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="select-trigger"],
+[data-slot="select-button"] {
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.34), inset -1px -1px 0 rgba(255, 255, 255, 0.40);
+}
+[data-slot="card"],
+[data-slot="surface-card"],
+[data-slot="dialog-content"],
+[data-slot="sheet-content"] {
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(0, 0, 0, 0.26), 0 2px 0 rgba(0, 0, 0, 0.16);
+}
+[data-slot="popover-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="select-popup"],
+[data-slot="combobox-popup"] {
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(0, 0, 0, 0.26), 0 2px 0 rgba(0, 0, 0, 0.16);
+}
+[data-slot="tabs-list"] {
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.22), inset -1px -1px 0 rgba(255, 255, 255, 0.24);
+}
+[data-slot="tabs-trigger"][data-state="active"],
+[data-slot="tabs-trigger"][aria-selected="true"],
+[data-slot="tabs-trigger"][data-active] {
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), inset -1px -1px 0 rgba(0, 0, 0, 0.34);
+}
+
+/* Capability Center cards keep the same raised desktop frame. */
+[data-theme-part="capability-center-card"] {
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(0, 0, 0, 0.26), 0 2px 0 rgba(0, 0, 0, 0.16);
+}
+
+/* Shared Chat bubbles: square corners and a crisp beveled edge. */
+[data-theme-part="chat-message-user"],
+[data-theme-part="chat-message-assistant"]:not(.ef-chat__message--process) {
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 0 rgba(0, 0, 0, 0.20), 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Shared A2UI cards, buttons and fields */
+[data-theme-part="a2ui"] :is(.a2ui-card, .a2ui-accordion),
+[data-theme-part="a2ui"] :is(.a2ui-questioncard, .a2ui-approvalcard),
+[data-theme-part="a2ui-questioncard"],
+[data-theme-part="a2ui-approvalcard"] {
+  border: 1px solid var(--color-card-border);
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(0, 0, 0, 0.26), 0 2px 0 rgba(0, 0, 0, 0.16);
+}
+[data-theme-part="a2ui"] .a2ui-button:not([data-variant="borderless"]):not(:disabled):active {
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.34), inset -1px -1px 0 rgba(255, 255, 255, 0.32);
+}
+[data-theme-part="a2ui"] :is(.a2ui-questioncard, .a2ui-approvalcard) button:not(:disabled) {
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), inset -1px -1px 0 rgba(0, 0, 0, 0.34);
+}
+[data-theme-part="a2ui"] :is(.a2ui-questioncard, .a2ui-approvalcard) button:not(:disabled):active {
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.34), inset -1px -1px 0 rgba(255, 255, 255, 0.32);
+}
