@@ -17,12 +17,14 @@ export const THEME_ID = 'old-school-v3';
 export const THEME_NAME = 'Old School';
 export const THEME_PROTOCOL_VERSION = 3;
 export const THEME_SOURCE = `themes/${THEME_ID}`;
-export const THEME_ZIP = `themes/${THEME_ID}.zip`;
+export const THEME_MANIFEST = 'tron/themes.json';
+export const THEME_SKIN_ENTRY = `${THEME_SOURCE}/skin.json`;
+export const THEME_CSS_ENTRY = `${THEME_SOURCE}/assets/old-school.css`;
 export const BUILD_INFO = 'build-info.json';
 export const TOOL_DIR = 'tools/tron-theme-spec';
 export const PYTHON = process.env.PYTHON || 'python3';
 export const RESERVED_PATHS = ['manifest.json', 'checksums.json', 'signature.json', 'receipt.json'];
-export const GENERATED_RESOURCES = new Set([BUILD_INFO, THEME_ZIP]);
+export const GENERATED_RESOURCES = new Set([BUILD_INFO]);
 
 const DECLARATION_ONLY_KEYS = [
   'backend',
@@ -193,8 +195,18 @@ export function validateManifest(manifest, { root = process.cwd() } = {}) {
       throw new Error(`Resource file missing, symlink, or not a regular file: ${resource}`);
     }
   }
-  for (const required of ['README.md', 'README.zh-CN.md', BUILD_INFO, THEME_ZIP]) {
+  for (const required of ['README.md', 'README.zh-CN.md', BUILD_INFO, THEME_MANIFEST, THEME_SKIN_ENTRY, THEME_CSS_ENTRY]) {
     if (!resources.has(required)) throw new Error(`manifest.resources must include ${required}`);
+  }
+  if (resources.has(`${THEME_SOURCE}.zip`)) {
+    throw new Error('Capability packs declare unpacked theme files via tron/themes.json; do not embed a nested theme ZIP');
+  }
+  const themesDeclaration = readJson(root, THEME_MANIFEST);
+  if (themesDeclaration.version !== 1 || !Array.isArray(themesDeclaration.themes) || themesDeclaration.themes.length !== 1) {
+    throw new Error(`${THEME_MANIFEST} must declare version 1 and one theme entry`);
+  }
+  if (themesDeclaration.themes[0]?.file !== THEME_SKIN_ENTRY) {
+    throw new Error(`${THEME_MANIFEST} themes[0].file must be ${THEME_SKIN_ENTRY}`);
   }
   return manifest;
 }
@@ -236,7 +248,7 @@ export function buildThemeZip(root) {
   }
 }
 
-export function buildInfo({ manifest, themeBytes }) {
+export function buildInfo({ manifest, skinBytes, cssBytes, themeBytes }) {
   return {
     mode: EXPECTED_RUNTIME,
     platform: EXPECTED_PLATFORM,
@@ -249,9 +261,12 @@ export function buildInfo({ manifest, themeBytes }) {
       id: THEME_ID,
       name: THEME_NAME,
       protocolVersion: THEME_PROTOCOL_VERSION,
-      zip: THEME_ZIP,
-      bytes: themeBytes.length,
-      sha256: sha256(themeBytes),
+      entry: THEME_SKIN_ENTRY,
+      stylesheet: THEME_CSS_ENTRY,
+      skinSha256: sha256(skinBytes),
+      cssSha256: sha256(cssBytes),
+      standaloneZipBytes: themeBytes.length,
+      standaloneZipSha256: sha256(themeBytes),
     },
   };
 }
@@ -264,16 +279,17 @@ export function build(root, { version = '', destinationDir = null } = {}) {
   let info = null;
   for (const resource of manifest.resources) {
     if (resource === BUILD_INFO) continue;
-    if (resource === THEME_ZIP) {
-      files.set(resource, themeBytes);
-      continue;
-    }
     const target = path.join(root, resource);
     const data = fs.readFileSync(target);
     assertNoNative(resource, data);
     files.set(resource, data);
   }
-  info = buildInfo({ manifest, themeBytes });
+  info = buildInfo({
+    manifest,
+    skinBytes: files.get(THEME_SKIN_ENTRY),
+    cssBytes: files.get(THEME_CSS_ENTRY),
+    themeBytes,
+  });
   files.set(BUILD_INFO, Buffer.from(`${JSON.stringify(info, null, 2)}\n`));
   files.set('manifest.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
   for (const [relative, data] of files) assertNoNative(relative, data);

@@ -14,10 +14,10 @@
 
 | 产物 | 用途 |
 | --- | --- |
-| `output/tron.old-school.any-<version>.zip` | Tron 能力包（含清单、双语 README、构建信息和主题 ZIP）。可从 **能力中心 → 主题** 或本地能力包导入安装。 |
-| `output/old-school-v3.zip` | 独立 Tron 主题包。在 **设置 → 外观 → 导入** 选择该文件，然后选中 **Old School**。 |
+| `output/tron.old-school.any-<version>.zip` | Tron 能力包（含清单、双语 README、构建信息、`tron/themes.json` 和解压后的主题文件）。从 **能力中心 → 主题** 或本地能力包导入安装后，**设置 → 外观** 会自动显示 **Old School**。 |
+| `output/old-school-v3.zip` | 独立 Tron 主题包，供在 **设置 → 外观 → 导入** 中手动导入使用。 |
 
-> **当前 Tron 的能力边界：** 能力中心可以安装并在 `themes` 分类下展示主题能力包，但当前 Tron 版本不会在安装能力包后自动套用皮肤。安装能力包后，仍需到 **设置 → 外观** 导入随包提供的 `old-school-v3.zip`。每个 GitHub Release 也会单独附带同一个主题 ZIP，方便直接下载。
+能力包通过 `tron/themes.json` 声明解压后的 `themes/old-school-v3/skin.json` 与 `themes/old-school-v3/assets/old-school.css`，不再在能力包内嵌套第二层主题 ZIP。安装并启用后，主题会以命名空间 ID `pack:tron.old-school:old-school-v3` 自动出现在 **设置 → 外观** 中；停用或卸载后会从外观列表移除并自动回退到默认主题。
 
 按照 Tron 对内容修订的要求，主题 ID 已从 `old-school-v2` 改为 **`old-school-v3`**。`skin.json` 内的 `version: 3` 是主题包协议版本，不是能力包的 SemVer。
 
@@ -46,9 +46,9 @@
 
 ### 作为能力包安装
 
-1. 从 Release 附件下载 `tron.old-school.any-0.1.0.zip`，或执行 `make build`。
+1. 从 Release 附件下载 `tron.old-school.any-0.1.1.zip`，或执行 `make build`。
 2. 在 Tron 中通过本地能力包导入安装，或使用仓库中已准备好的官方市场上架描述 [`market/tron.old-school.json`](market/tron.old-school.json) 发布到 tron-market。
-3. 安装后，能力包会出现在 **主题** 分类（`/settings/capability-packs?category=themes`），并以资源形式提供 `themes/old-school-v3.zip`。
+3. 安装后，能力包会出现在 **主题** 分类（`/settings/capability-packs?category=themes`），并通过 `tron/themes.json` 将 **Old School** 直接注册到 **设置 → 外观**。
 
 能力包 ZIP 内包含双语 README、带主题 SHA-256 的确定性 `build-info.json`、主题 ZIP 与自动生成的 `checksums.json`；不声明任何权限，适用于所有平台。
 
@@ -107,7 +107,7 @@ make clean    # 清空 output/
 `make build` 后 `output/` 中包含：
 
 ```text
-output/tron.old-school.any-0.1.0.zip
+output/tron.old-school.any-0.1.1.zip
 output/old-school-v3.zip
 ```
 

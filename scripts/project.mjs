@@ -44,6 +44,7 @@ function doctor() {
     'README.md',
     'README.zh-CN.md',
     'market/tron.old-school.json',
+    'tron/themes.json',
     `themes/${THEME_ID}/skin.json`,
     `themes/${THEME_ID}/assets/old-school.css`,
     'tools/tron-theme-spec/scripts/theme_pack.py',
@@ -71,7 +72,7 @@ function formatJson(relative) {
 }
 
 function formatCheck() {
-  for (const relative of ['manifest.json', `themes/${THEME_ID}/skin.json`, 'market/tron.old-school.json']) {
+  for (const relative of ['manifest.json', 'tron/themes.json', `themes/${THEME_ID}/skin.json`, 'market/tron.old-school.json']) {
     formatJson(relative);
   }
 }

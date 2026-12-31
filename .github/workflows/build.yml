@@ -90,7 +90,7 @@ jobs:
 
           echo "Built capability pack: ${expected}"
           unzip -Z1 "${expected}" | tee /tmp/pack-archive-files.txt
-          for required in manifest.json checksums.json build-info.json README.md README.zh-CN.md themes/old-school-v3.zip; do
+          for required in manifest.json checksums.json build-info.json README.md README.zh-CN.md tron/themes.json themes/old-school-v3/skin.json themes/old-school-v3/assets/old-school.css; do
             grep -qx "${required}" /tmp/pack-archive-files.txt || {
               echo "Missing expected entry ${required} in ${expected}" >&2
               exit 1

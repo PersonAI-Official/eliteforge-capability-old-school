@@ -14,10 +14,10 @@ The pack is pure declarative (Tier 2a: `platform: "any"`, `runtime: "declarative
 
 | Artifact | Purpose |
 | --- | --- |
-| `output/tron.old-school.any-<version>.zip` | Tron capability pack (manifest, READMEs, build info and the theme ZIP). Install from **Capability Center → Themes** or by local capability-pack import. |
-| `output/old-school-v3.zip` | Standalone Tron theme package. Import with **Settings → Appearance → Import**, then select **Old School**. |
+| `output/tron.old-school.any-<version>.zip` | Tron capability pack (manifest, READMEs, build info, `tron/themes.json`, and unpacked theme files). Install from **Capability Center → Themes** or by local capability-pack import; Tron automatically lists the theme in **Settings → Appearance**. |
+| `output/old-school-v3.zip` | Standalone Tron theme package for manual import via **Settings → Appearance → Import**. |
 
-> **Current Tron boundary:** The Capability Center registers and displays theme packs in the `themes` category, but current Tron builds do not automatically apply a skin from an installed capability pack. After installing the capability pack, apply the included `old-school-v3.zip` from **Settings → Appearance**. The same ZIP is attached separately to each GitHub Release for direct download.
+The capability pack declares its unpacked theme via `tron/themes.json` (`themes/old-school-v3/skin.json` and `themes/old-school-v3/assets/old-school.css`), without nesting a second ZIP inside the pack archive. Installing and enabling the pack exposes **Old School** directly in **Settings → Appearance** under the namespaced id `pack:tron.old-school:old-school-v3`. Disabling or uninstalling the pack removes it from the Appearance list and falls back cleanly to the default theme.
 
 The theme id changed from `old-school-v2` to **`old-school-v3`** as required when publishing revised theme content. `version: 3` in `skin.json` is the theme package protocol version, not the capability pack's SemVer.
 
@@ -46,9 +46,9 @@ No background image, font file, JavaScript or remote URL is loaded by the theme.
 
 ### Install as a capability pack
 
-1. Obtain `tron.old-school.any-0.1.0.zip` from the release assets, or run `make build`.
+1. Obtain `tron.old-school.any-0.1.1.zip` from the release assets, or run `make build`.
 2. In Tron, install the ZIP from the local capability-pack import or publish it through the official market entry prepared in [`market/tron.old-school.json`](market/tron.old-school.json).
-3. The pack appears under **Themes** (`/settings/capability-packs?category=themes`) and exposes `themes/old-school-v3.zip` as a pack resource.
+3. The pack appears under **Themes** (`/settings/capability-packs?category=themes`), declares `tron/themes.json`, and exposes **Old School** directly in **Settings → Appearance** while enabled.
 
 The pack contains READMEs, a deterministic `build-info.json` with the theme SHA-256, the theme ZIP, and generated `checksums.json`; it declares no permissions and works on every platform.
 
@@ -107,7 +107,7 @@ make clean    # Remove generated output/
 After `make build`, `output/` contains:
 
 ```text
-output/tron.old-school.any-0.1.0.zip
+output/tron.old-school.any-0.1.1.zip
 output/old-school-v3.zip
 ```
 
