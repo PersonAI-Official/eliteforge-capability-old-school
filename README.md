@@ -4,7 +4,7 @@
 
 The classic desktop-gray **Old School** theme repackaged as a **Tron Harness** capability pack. It preserves the original grayscale palette, 1px bevels and compact 2px radii, while being updated to the current Tron UI and shared Agent UI theme contract.
 
-The pack is pure declarative (Tier 2a: `platform: "any"`, `runtime: "declarative"`) and carries no native binaries, backend, permissions, or network dependencies.
+The pack is pure declarative (`platform: "any"`, `runtime: "declarative"`) and carries no native binaries, backend, permissions, or network dependencies.
 
 ![Old School theme static preview in light and dark mode](docs/preview.png)
 

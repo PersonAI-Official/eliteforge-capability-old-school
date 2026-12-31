@@ -4,7 +4,7 @@
 
 把经典的桌面灰阶 **Old School** 主题重新打包为 **Tron Harness** 能力包。保留原始灰色配色、1px 浮雕边框与紧凑的 2px 圆角，同时适配最新 Tron UI 与共享 Agent UI 的主题契约。
 
-本包是纯声明式能力包（Tier 2a：`platform: "any"`，`runtime: "declarative"`），不包含原生二进制、后端进程、权限项或网络资源依赖。
+本包是纯声明式能力包（`platform: "any"`，`runtime: "declarative"`），不包含原生二进制、后端进程、权限项或网络资源依赖。
 
 ![Old School 主题浅色与深色静态预览](docs/preview.png)
 
