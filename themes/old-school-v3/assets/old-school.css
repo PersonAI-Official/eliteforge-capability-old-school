@@ -39,15 +39,30 @@
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), inset -1px -1px 0 rgba(0, 0, 0, 0.34);
 }
 
-/* Capability Center cards keep the same raised desktop frame. */
-[data-theme-part="capability-center-card"] {
-  border-radius: 2px;
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(0, 0, 0, 0.26), 0 2px 0 rgba(0, 0, 0, 0.16);
+/* Keep the sidebar free of border and divider lines to match Tron's default layout. */
+[data-theme-part="app-sidebar"],
+[data-theme-part="app-sidebar-frame"],
+.tron-sidebar-pinned,
+.tron-sidebar-pinned[data-scrolled="true"] {
+  border-color: transparent;
+  box-shadow: none;
 }
 
-/* Shared Chat bubbles: square corners and a crisp beveled edge. */
-[data-theme-part="chat-message-user"],
-[data-theme-part="chat-message-assistant"]:not(.ef-chat__message--process) {
+/* Settings pages follow Tron's flat single-surface layout without boxy card borders. */
+[data-settings-content] :is([data-slot="card"], [data-slot="surface-card"]) {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Capability Center cards keep a clean flat surface inside Settings. */
+[data-theme-part="capability-center-card"] {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Shared Chat: only user message bubbles keep the crisp beveled edge;
+   assistant replies sit directly on the transcript canvas with no border. */
+[data-theme-part="chat-message-user"] {
   border-radius: 2px;
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 0 rgba(0, 0, 0, 0.20), 0 1px 0 rgba(0, 0, 0, 0.12);
 }
