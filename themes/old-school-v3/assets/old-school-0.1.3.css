@@ -48,16 +48,10 @@
   box-shadow: none;
 }
 
-/* Settings pages follow Tron's flat single-surface layout without boxy card borders. */
-[data-settings-content] :is([data-slot="card"], [data-slot="surface-card"]) {
-  border-color: transparent;
-  box-shadow: none;
-}
-
-/* Capability Center cards keep a clean flat surface inside Settings. */
+/* Capability Center cards keep the same raised desktop frame. */
 [data-theme-part="capability-center-card"] {
-  border-color: transparent;
-  box-shadow: none;
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.26), inset -1px -1px 0 rgba(0, 0, 0, 0.26), 0 2px 0 rgba(0, 0, 0, 0.16);
 }
 
 /* Shared Chat: only user message bubbles keep the crisp beveled edge;

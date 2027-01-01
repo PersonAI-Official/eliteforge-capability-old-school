@@ -12,7 +12,6 @@ THEME_PROTOCOL = 3
 THEME_DIR = f"themes/{THEME_ID}"
 THEME_MANIFEST = "tron/themes.json"
 THEME_SKIN_ENTRY = f"{THEME_DIR}/skin.json"
-THEME_CSS_ENTRY = f"{THEME_DIR}/assets/old-school.css"
 REQUIRED_PACK_FILES = {
     "manifest.json",
     "checksums.json",
@@ -22,7 +21,6 @@ REQUIRED_PACK_FILES = {
     "docs/preview.png",
     THEME_MANIFEST,
     THEME_SKIN_ENTRY,
-    THEME_CSS_ENTRY,
 }
 
 
@@ -60,18 +58,20 @@ def main():
     theme_bytes = theme_path.read_bytes()
 
     with zipfile.ZipFile(theme_path) as theme:
-        theme_names = sorted(theme.namelist())
-        require(theme_names == ["assets/old-school.css", "skin.json"], f"unexpected theme entries: {theme_names}")
         standalone_skin_bytes = theme.read("skin.json")
-        standalone_css_bytes = theme.read("assets/old-school.css")
         skin = json.loads(standalone_skin_bytes.decode("utf-8"))
+        css_rel = skin.get("resources", {}).get("css")
+        require(isinstance(css_rel, str) and css_rel.startswith("assets/") and css_rel.endswith(".css"), "theme CSS resource mismatch")
+        theme_names = sorted(theme.namelist())
+        require(theme_names == sorted([css_rel, "skin.json"]), f"unexpected theme entries: {theme_names}")
+        standalone_css_bytes = theme.read(css_rel)
         require(skin.get("id") == THEME_ID, "theme id mismatch")
         require(skin.get("name") == THEME_NAME, "theme name mismatch")
         require(skin.get("version") == THEME_PROTOCOL, "theme protocol version must be 3")
         require(set(skin.get("variants", {})) == {"light", "dark"}, "theme must provide light and dark variants")
-        require(skin.get("resources", {}).get("css") == "assets/old-school.css", "theme CSS resource mismatch")
         require(skin.get("resources", {}).get("background") is None and skin.get("resources", {}).get("font") is None, "theme must stay offline and CSS-only")
         require(standalone_css_bytes.decode("utf-8").strip(), "theme CSS must not be empty")
+    theme_css_entry = f"{THEME_DIR}/{css_rel}"
 
     with zipfile.ZipFile(pack_path) as pack:
         infos = pack.infolist()
@@ -79,7 +79,7 @@ def main():
         require(len(names) == len(set(names)), "pack ZIP contains duplicate entries")
         require(all(not info.is_dir() for info in infos), "pack ZIP should contain files only")
         require(all((info.external_attr >> 16) & 0o170000 != 0o120000 for info in infos), "pack ZIP contains a symlink")
-        require(set(names) >= REQUIRED_PACK_FILES, f"missing required pack entries: {sorted(REQUIRED_PACK_FILES - set(names))}")
+        require(set(names) >= REQUIRED_PACK_FILES | {theme_css_entry}, f"missing required pack entries: {sorted((REQUIRED_PACK_FILES | {theme_css_entry}) - set(names))}")
         require(f"{THEME_DIR}.zip" not in names, "pack ZIP must not embed a nested theme ZIP")
 
         manifest = read_json(pack, "manifest.json")
@@ -92,7 +92,7 @@ def main():
         resources = set(manifest.get("resources", []))
         require(set(names) - {"manifest.json", "checksums.json"} <= resources, "pack has entries not declared in manifest.resources")
         require(resources <= set(names), f"manifest.resources entries missing from ZIP: {sorted(resources - set(names))}")
-        require({THEME_MANIFEST, THEME_SKIN_ENTRY, THEME_CSS_ENTRY} <= resources, "theme declaration and payload must be declared resources")
+        require({THEME_MANIFEST, THEME_SKIN_ENTRY, theme_css_entry} <= resources, "theme declaration and payload must be declared resources")
 
         themes_decl = read_json(pack, THEME_MANIFEST)
         require(themes_decl == {"version": 1, "themes": [{"file": THEME_SKIN_ENTRY}]}, "unexpected tron/themes.json contents")
@@ -106,7 +106,7 @@ def main():
             require(native_magic(raw[:4096]) is None, f"declarative pack contains a native binary: {name}")
 
         pack_skin_bytes = pack.read(THEME_SKIN_ENTRY)
-        pack_css_bytes = pack.read(THEME_CSS_ENTRY)
+        pack_css_bytes = pack.read(theme_css_entry)
         require(pack_skin_bytes == standalone_skin_bytes, "pack skin.json differs from standalone theme ZIP")
         require(pack_css_bytes == standalone_css_bytes, "pack CSS differs from standalone theme ZIP")
 
@@ -114,7 +114,7 @@ def main():
         theme_meta = info.get("theme", {})
         require(theme_meta.get("id") == THEME_ID, "build-info theme id mismatch")
         require(theme_meta.get("entry") == THEME_SKIN_ENTRY, "build-info theme entry mismatch")
-        require(theme_meta.get("stylesheet") == THEME_CSS_ENTRY, "build-info theme stylesheet mismatch")
+        require(theme_meta.get("stylesheet") == theme_css_entry, "build-info theme stylesheet mismatch")
         require(theme_meta.get("skinSha256") == sha(pack_skin_bytes), "build-info skin sha256 mismatch")
         require(theme_meta.get("cssSha256") == sha(pack_css_bytes), "build-info css sha256 mismatch")
         require(theme_meta.get("standaloneZipSha256") == sha(theme_bytes), "build-info standalone zip sha256 mismatch")

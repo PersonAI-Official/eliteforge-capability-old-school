@@ -19,7 +19,17 @@ export const THEME_PROTOCOL_VERSION = 3;
 export const THEME_SOURCE = `themes/${THEME_ID}`;
 export const THEME_MANIFEST = 'tron/themes.json';
 export const THEME_SKIN_ENTRY = `${THEME_SOURCE}/skin.json`;
-export const THEME_CSS_ENTRY = `${THEME_SOURCE}/assets/old-school.css`;
+export function themeCssRel(root) {
+  const skin = readJson(root, THEME_SKIN_ENTRY);
+  const css = skin?.resources?.css;
+  if (typeof css !== 'string' || !/^assets\/[A-Za-z0-9_.-]+\.css$/.test(css)) {
+    throw new Error(`Theme resources.css must be assets/<name>.css, got ${JSON.stringify(css)}`);
+  }
+  return css;
+}
+export function themeCssEntry(root) {
+  return `${THEME_SOURCE}/${themeCssRel(root)}`;
+}
 export const BUILD_INFO = 'build-info.json';
 export const TOOL_DIR = 'tools/tron-theme-spec';
 export const PYTHON = process.env.PYTHON || 'python3';
@@ -143,7 +153,9 @@ export function checkThemeSource(root) {
   if (skin.name !== THEME_NAME) throw new Error(`Theme name must be ${THEME_NAME}, got ${JSON.stringify(skin.name)}`);
   if (skin.version !== THEME_PROTOCOL_VERSION) throw new Error(`Theme protocol version must be ${THEME_PROTOCOL_VERSION}`);
   if (!skin.variants || !skin.variants.light || !skin.variants.dark) throw new Error('Theme must provide both light and dark palettes');
-  if (skin.resources?.css !== 'assets/old-school.css') throw new Error('Theme resources.css must be assets/old-school.css');
+  if (typeof skin.resources?.css !== 'string' || !/^assets\/[A-Za-z0-9_.-]+\.css$/.test(skin.resources.css)) {
+    throw new Error('Theme resources.css must be assets/<name>.css');
+  }
   if (skin.resources?.background || skin.resources?.font) throw new Error('Old School is an offline CSS-only theme: background/font resources must stay null');
   runThemePack(root, ['validate', path.join(root, THEME_SOURCE)]);
   return skin;
@@ -195,7 +207,8 @@ export function validateManifest(manifest, { root = process.cwd() } = {}) {
       throw new Error(`Resource file missing, symlink, or not a regular file: ${resource}`);
     }
   }
-  for (const required of ['README.md', 'README.zh-CN.md', BUILD_INFO, THEME_MANIFEST, THEME_SKIN_ENTRY, THEME_CSS_ENTRY]) {
+  const cssEntry = themeCssEntry(root);
+  for (const required of ['README.md', 'README.zh-CN.md', BUILD_INFO, THEME_MANIFEST, THEME_SKIN_ENTRY, cssEntry]) {
     if (!resources.has(required)) throw new Error(`manifest.resources must include ${required}`);
   }
   if (resources.has(`${THEME_SOURCE}.zip`)) {
@@ -228,7 +241,7 @@ export function checkProject(root) {
     }
   };
   walk(path.join(root, THEME_SOURCE));
-  for (const expected of ['skin.json', 'assets/old-school.css']) {
+  for (const expected of ['skin.json', themeCssRel(root)]) {
     if (!themeFiles.includes(expected)) throw new Error(`Theme source is missing ${THEME_SOURCE}/${expected}`);
   }
   return { manifest, skin, themeFiles };
@@ -248,7 +261,7 @@ export function buildThemeZip(root) {
   }
 }
 
-export function buildInfo({ manifest, skinBytes, cssBytes, themeBytes }) {
+export function buildInfo({ manifest, cssEntry, skinBytes, cssBytes, themeBytes }) {
   return {
     mode: EXPECTED_RUNTIME,
     platform: EXPECTED_PLATFORM,
@@ -262,7 +275,7 @@ export function buildInfo({ manifest, skinBytes, cssBytes, themeBytes }) {
       name: THEME_NAME,
       protocolVersion: THEME_PROTOCOL_VERSION,
       entry: THEME_SKIN_ENTRY,
-      stylesheet: THEME_CSS_ENTRY,
+      stylesheet: cssEntry,
       skinSha256: sha256(skinBytes),
       cssSha256: sha256(cssBytes),
       standaloneZipBytes: themeBytes.length,
@@ -284,10 +297,12 @@ export function build(root, { version = '', destinationDir = null } = {}) {
     assertNoNative(resource, data);
     files.set(resource, data);
   }
+  const cssEntry = themeCssEntry(root);
   info = buildInfo({
     manifest,
+    cssEntry,
     skinBytes: files.get(THEME_SKIN_ENTRY),
-    cssBytes: files.get(THEME_CSS_ENTRY),
+    cssBytes: files.get(cssEntry),
     themeBytes,
   });
   files.set(BUILD_INFO, Buffer.from(`${JSON.stringify(info, null, 2)}\n`));

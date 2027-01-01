@@ -814,6 +814,6 @@
   "resources": {
     "background": null,
     "font": null,
-    "css": "assets/old-school.css"
+    "css": "assets/old-school-0.1.3.css"
   }
 }

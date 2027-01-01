@@ -39,6 +39,9 @@ function doctor() {
   const [major] = process.versions.node.split('.').map(Number);
   if (major < 22) throw new Error(`Node.js >= 22 required, got ${process.versions.node}`);
   const pythonVersion = assertPythonVersion();
+  const skin = JSON.parse(fs.readFileSync(path.join(root, `themes/${THEME_ID}/skin.json`), 'utf8'));
+  const cssRel = skin?.resources?.css;
+  if (!cssRel) throw new Error(`Missing resources.css in themes/${THEME_ID}/skin.json`);
   const required = [
     'manifest.json',
     'README.md',
@@ -46,7 +49,7 @@ function doctor() {
     'market/tron.old-school.json',
     'tron/themes.json',
     `themes/${THEME_ID}/skin.json`,
-    `themes/${THEME_ID}/assets/old-school.css`,
+    `themes/${THEME_ID}/${cssRel}`,
     'tools/tron-theme-spec/scripts/theme_pack.py',
     'tools/tron-theme-spec/references/tokens.json',
   ];
